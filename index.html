@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON PC NEXT GEN - Catálogo Completo</title>
+
+<style>
+body{
+margin:0;
+font-family: 'Segoe UI', Arial, sans-serif;
+background:radial-gradient(circle at top,#0f0f1a,#000);
+color:white;
+display:flex;
+flex-direction: column;
+min-height: 100vh;
+}
+
+.sidebar{
+width: 100%;
+background:#0c0c14;
+box-sizing: border-box;
+padding:15px;
+border-bottom:2px solid #7c4dff;
+z-index: 10;
+}
+
+.sidebar h2{
+color:#7c4dff;
+margin-top: 0;
+text-shadow: 0 0 10px rgba(124, 77, 255, 0.4);
+}
+
+.sidebar button{
+width:22%;
+padding:10px 4px;
+margin:5px 1%;
+background:#7c4dff;
+border:none;
+cursor:pointer;
+color:white;
+font-weight:bold;
+border-radius:6px;
+font-size: 11px;
+display: inline-block;
+transition: background 0.2s;
+}
+
+.sidebar button:hover{
+background: #9575cd;
+}
+
+#search {
+width: 98%;
+padding: 10px;
+margin: 5px 1%;
+background: #111;
+border: 1px solid #7c4dff;
+color: white;
+border-radius: 6px;
+box-sizing: border-box;
+}
+
+.main{
+margin-left: 0;
+padding:20px;
+width: 100%;
+box-sizing: border-box;
+}
+
+.section h2{
+color:#00e5ff;
+border-left:4px solid #00e5ff;
+padding-left:10px;
+text-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:16px;
+margin-top: 20px;
+}
+
+.card{
+background:linear-gradient(145deg,#151525,#0b0b14);
+padding:12px;
+border-radius:12px;
+border:1px solid #222;
+transition:0.3s;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+}
+
+.card:hover{
+transform:translateY(-5px);
+border:1px solid #00e5ff;
+box-shadow:0 0 15px #00e5ff44;
+}
+
+img{
+width:100%;
+height:140px;
+object-fit:cover;
+border-radius:10px;
+background: #222;
+}
+
+.card h4 {
+margin: 10px 0 5px 0;
+font-size: 15px;
+height: 40px;
+overflow: hidden;
+}
+
+.price{
+color:#00e5ff;
+font-weight:bold;
+font-size: 18px;
+margin-bottom: 4px;
+}
+
+.card button{
+width:100%;
+padding:8px;
+margin-top:8px;
+background:#00e5ff;
+border:none;
+cursor:pointer;
+font-weight:bold;
+border-radius:6px;
+color: black;
+transition: background 0.2s;
+}
+
+.card button:hover{
+background: #80f1ff;
+}
+
+.cart{
+position:relative;
+margin: 20px;
+background:#0c0c14;
+padding:15px;
+border:1px solid #7c4dff;
+border-radius: 8px;
+max-height: 300px;
+overflow-y: auto;
+}
+
+.cart h4 {
+margin-top: 0;
+color: #7c4dff;
+border-bottom: 1px solid #222;
+padding-bottom: 5px;
+}
+
+.small{font-size:11px;color:#aaa;text-transform: uppercase;}
+
+#cart div {
+padding: 5px 0;
+font-size: 13px;
+border-bottom: 1px solid #1a1a2e;
+}
+
+/* --- RESPONSIVE PARA PC --- */
+@media (min-width: 768px) {
+    body {
+        flex-direction: row;
+    }
+    .sidebar {
+        width: 270px;
+        height: 100vh;
+        position: fixed;
+        border-right: 2px solid #7c4dff;
+        border-bottom: none;
+    }
+    .sidebar button {
+        width: 100%;
+        margin: 6px 0;
+        display: block;
+        font-size: 14px;
+        text-align: left;
+        padding: 12px;
+    }
+    .main {
+        margin-left: 280px;
+        width: calc(100% - 280px);
+    }
+    .cart {
+        position: fixed;
+        right: 15px;
+        bottom: 15px;
+        width: 260px;
+        margin: 0;
+        box-shadow: 0 0 15px rgba(124, 77, 255, 0.2);
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h2>⚡ NEON PC</h2>
+<button onclick="setCat('pc')">💻 PCs Armadas</button>
+<button onclick="setCat('gpu')">🎮 Tarjetas de Video</button>
+<button onclick="setCat('monitor')">🖥️ Monitores</button>
+<button onclick="setCat('perif')">⌨️ Periféricos</button>
+<input id="search" placeholder="Buscar en catálogo..." onkeyup="render()">
+</div>
+
+<div class="main" id="main"></div>
+
+<div class="cart">
+<h4>🛒 Carrito de Compras</h4>
+<div id="cart"></div>
+</div>
+
+<script>
+let cart=[];
+let cat="pc";
+
+// AMPLIO CATÁLOGO DE PRODUCTOS (32 artículos reales y variados)
+const products=[
+    // --- PCs ---
+    {name:"PC Entry AMD Ryzen 5 5600G / 16GB", price:1850, type:"pc", img:"https://images.unsplash.com/photo-1587202372639-3b4d3c3d3a1a"},
+    {name:"PC Core i5 12400F + RTX 3060", price:2999, type:"pc", img:"https://images.unsplash.com/photo-1587202372255-4c3b1f7c8a1a"},
+    {name:"PC Gamer Ryzen 5 7600X + RX 7600 XT", price:3850, type:"pc", img:"https://images.unsplash.com/photo-1624705002806-5d72df19c3ad"},
+    {name:"PC Streamer Core i7 14700K + RTX 4070 SUPER", price:5900, type:"pc", img:"https://images.unsplash.com/photo-1542751371-adc38448a05e"},
+    {name:"PC Ryzen 7 7800X3D + RTX 4080 SUPER", price:8400, type:"pc", img:"https://images.unsplash.com/photo-1550745165-9bc0b252726f"},
+    {name:"PC Ultra Intel Core i9 14900KS + RTX 4090", price:14500, type:"pc", img:"https://images.unsplash.com/photo-1616440347437-b1c73416efc2"},
+    {name:"PC Workstation Threadripper PRO 64-Core", price:24999, type:"pc", img:"https://images.unsplash.com/photo-1591488320449-011701bb6704"},
+    {name:"PC Mini-ITX Compact Gamer i5 + RTX 4060", price:3400, type:"pc", img:"https://images.unsplash.com/photo-1593642632823-8f785ba67e45"},
+
+    // --- GPUs ---
+    {name:"NVIDIA RTX 3050 8GB GDDR6", price:1150, type:"gpu", img:"https://images.unsplash.com/photo-1591488320449-011701bb6704"},
+    {name:"AMD Radeon RX 6600 8GB", price:1290, type:"gpu", img:"https://images.unsplash.com/photo-1591488320449-011701bb6704"},
+    {name:"NVIDIA RTX 4060 Ti 8GB OC", price:2150, type:"gpu", img:"https://images.unsplash.com/photo-1593642634315-48f5414c3ad9"},
+    {name:"AMD Radeon RX 7700 XT 12GB", price:2600, type:"gpu", img:"https://images.unsplash.com/photo-1587202372775-e229f172b9d7"},
+    {name:"NVIDIA RTX 4070 Ti SUPER 16GB", price:4650, type:"gpu", img:"https://images.unsplash.com/photo-1593642634315-48f5414c3ad9"},
+    {name:"AMD Radeon RX 7900 XTX 24GB", price:5200, type:"gpu", img:"https://images.unsplash.com/photo-1587202372775-e229f172b9d7"},
+    {name:"NVIDIA RTX 5080 ULTRA NEXT", price:6800, type:"gpu", img:"https://images.unsplash.com/photo-1591488320449-011701bb6704"},
+    {name:"NVIDIA RTX 5090 TITAN 32GB", price:9999, type:"gpu", img:"https://images.unsplash.com/photo-1593642634315-48f5414c3ad9"},
+
+    // --- MONITORES ---
+    {name:"Monitor MSI 24\" FHD 144Hz IPS", price:650, type:"monitor", img:"https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc"},
+    {name:"Monitor ASUS TUF 27\" QHD 165Hz", price:1250, type:"monitor", img:"https://images.unsplash.com/photo-1547082299-de196ea013d6"},
+    {name:"Monitor Gigabyte 34\" Ultrawide Curvo", price:1950, type:"monitor", img:"https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc"},
+    {name:"Monitor LG Gear 27\" OLED 240Hz", price:3400, type:"monitor", img:"https://images.unsplash.com/photo-1547082299-de196ea013d6"},
+    {name:"Monitor Samsung Odyssey Neo G9 49\"", price:5800, type:"monitor", img:"https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc"},
+    {name:"Monitor ROG Swift 32\" 4K OLED 240Hz", price:6200, type:"monitor", img:"https://images.unsplash.com/photo-1547082299-de196ea013d6"},
+    {name:"Monitor BenQ ZOWIE 24.5\" 360Hz Esports", price:2100, type:"monitor", img:"https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc"},
+    {name:"Monitor Xiaomi Desktop 21.5\" Básico", price:350, type:"monitor", img:"https://images.unsplash.com/photo-1547082299-de196ea013d6"},
+
+    // --- PERIFÉRICOS ---
+    {name:"Mouse Logitech G203 Lightsync RGB", price:99, type:"perif", img:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46"},
+    {name:"Mouse Razer DeathAdder V3 Pro Wireless", price:580, type:"perif", img:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46"},
+    {name:"Teclado Mecánico Redragon Mitra RGB", price:190, type:"perif", img:"https://images.unsplash.com/photo-1618384887929-16ec33fab9ef"},
+    {name:"Teclado Corsair K100 RGB Cherry MX", price:890, type:"perif", img:"https://images.unsplash.com/photo-1618384887929-16ec33fab9ef"},
+    {name:"Audífonos HyperX Cloud II Wireless", price:450, type:"perif", img:"https://images.unsplash.com/photo-1546435770-a3e426bf472b"},
+    {name:"Audífonos Logitech G PRO X 2 Lightspeed", price:920, type:"perif", img:"https://images.unsplash.com/photo-1546435770-a3e426bf472b"},
+    {name:"Micrófono QuadCast S RGB Stand", price:620, type:"perif", img:"https://images.unsplash.com/photo-1590602847861-f357a9332bbc"},
+    {name:"Pad Mouse Razer Strata Chroma XXL", price:220, type:"perif", img:"https://images.unsplash.com/photo-1618384887929-16ec33fab9ef"}
+];
+
+function setCat(c){
+cat=c;
+render();
+}
+
+function add(i){
+cart.push(products[i]);
+renderCart();
+}
+
+function renderCart(){
+let c=document.getElementById("cart");
+c.innerHTML="";
+if(cart.length === 0){
+    c.innerHTML = "<span style='color:#555; font-size:12px;'>No hay productos seleccionados.</span>";
+    return;
+}
+cart.forEach(x=>{
+c.innerHTML+=`<div>• ${x.name} <span style="color:#00e5ff; float:right;">S/ ${x.price}</span></div>`;
+});
+}
+
+function render(){
+let main=document.getElementById("main");
+main.innerHTML="";
+let s=document.getElementById("search").value?.toLowerCase()||"";
+
+// Filtro cruzado por Categoría y por Barra de Búsqueda
+let filtered=products.filter(p=>p.type==cat && p.name.toLowerCase().includes(s));
+
+main.innerHTML=`
+<div class="section">
+<h2>${cat.toUpperCase()} DISPONIBLES</h2>
+<div class="grid">
+${filtered.length === 0 ? '<p style="color:#666">No se encontraron productos en esta sección.</p>' : filtered.map((p)=>`
+<div class="card">
+<img src="${p.img}">
+<div>
+    <h4>${p.name}</h4>
+    <div class="price">S/ ${p.price}</div>
+    <div class="small">Categoría: ${p.type}</div>
+</div>
+<button onclick="add(${products.indexOf(p)})">Añadir al Carrito</button>
+</div>
+`).join("")}
+</div>
+</div>
+`;
+}
+
+// Carga Inicial
+render();
+renderCart();
+</script>
+
+</body>
+</html>
